@@ -38,8 +38,13 @@ public class PersistenceLocationAnalyzer : IContextualRecordAnalyzer<IPlacedNpcG
         var location = cell.Location.TryResolve(param.LinkCache);
         if (location is null)
         {
-            param.AddTopic(
-                PersistenceLocationWithCellWithoutLocation.Format(persistenceLocation, cell));
+            // As a fallback the worldspace location is also a valid location for persistence even if the cell has no location defined
+            var worldspace = cell.GetWorldspace(param.LinkCache);
+            if (worldspace is null || worldspace.Location.FormKey != persistenceLocation.FormKey)
+            {
+                param.AddTopic(
+                    PersistenceLocationWithCellWithoutLocation.Format(persistenceLocation, cell));
+            }
             return;
         }
 
