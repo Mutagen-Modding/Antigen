@@ -41,4 +41,47 @@ public static class ConditionExtensions
 
         return null;
     }
+
+    public static bool IsTrue(this IConditionGetter condition, ILinkCache linkCache)
+    {
+        return condition switch
+        {
+            IConditionGlobalGetter conditionGlobal => conditionGlobal.CompareOperator switch
+            {
+                CompareOperator.EqualTo => conditionGlobal.GetInitialValue(linkCache) == 1,
+                CompareOperator.NotEqualTo => conditionGlobal.GetInitialValue(linkCache) != 1,
+                CompareOperator.GreaterThan => conditionGlobal.GetInitialValue(linkCache) > 1,
+                CompareOperator.GreaterThanOrEqualTo => conditionGlobal.GetInitialValue(linkCache) >= 1,
+                CompareOperator.LessThan => conditionGlobal.GetInitialValue(linkCache) < 1,
+                CompareOperator.LessThanOrEqualTo => conditionGlobal.GetInitialValue(linkCache) <= 1,
+                _ => throw new InvalidOperationException($"Unexpected comparison operator {conditionGlobal.CompareOperator}")
+            },
+            IConditionFloatGetter conditionFloat => conditionFloat.IsTrue(),
+            _ => throw new InvalidOperationException($"Unexpected condition type {condition.GetType().Name}")
+        };
+    }
+
+    public static bool IsTrue(this IConditionFloatGetter conditionFloat)
+    {
+        return conditionFloat.CompareOperator switch
+        {
+            CompareOperator.EqualTo => conditionFloat.ComparisonValue == 1,
+            CompareOperator.NotEqualTo => conditionFloat.ComparisonValue != 1,
+            CompareOperator.GreaterThan => conditionFloat.ComparisonValue > 1,
+            CompareOperator.GreaterThanOrEqualTo => conditionFloat.ComparisonValue >= 1,
+            CompareOperator.LessThan => conditionFloat.ComparisonValue < 1,
+            CompareOperator.LessThanOrEqualTo => conditionFloat.ComparisonValue <= 1,
+            _ => throw new InvalidOperationException($"Unexpected comparison operator {conditionFloat.CompareOperator}")
+        };
+    }
+
+    public static bool IsFalse(this IConditionGetter condition, ILinkCache linkCache)
+    {
+        return !condition.IsTrue(linkCache);
+    }
+
+    public static bool IsFalse(this IConditionFloatGetter conditionFloat)
+    {
+        return !conditionFloat.IsTrue();
+    }
 }

@@ -84,18 +84,17 @@ public class VampireRaceConditionAnalyzer : IConditionAnalyzer
                      && cf.Data.Reference.Equals(conditionFloat.Data.Reference)
                      && cf.Data.RunOnTypeIndex == conditionFloat.Data.RunOnTypeIndex
                      // Same include/exclude
-                     && cf.ComparisonValue == conditionFloat.ComparisonValue
+                     && cf.IsTrue() == conditionFloat.IsTrue()
                      // Checks vampire race
                      && GetComparisonRace(c.Data).Equals(vampireRace));
         }
 
-        return conditionFloat.ComparisonValue switch
+        return conditionFloat.IsTrue() switch
         {
             // Negative conditions should be combined with AND
-            0 => ChecksVampire(allConditions) && !ChecksVampire(orBlock),
+            false => ChecksVampire(allConditions) && !ChecksVampire(orBlock),
             // Positive conditions should be combined with OR
-            1 => ChecksVampire(orBlock),
-            _ => true
+            true => ChecksVampire(orBlock),
         };
     }
 }

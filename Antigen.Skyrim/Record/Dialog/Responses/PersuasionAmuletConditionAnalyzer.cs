@@ -28,9 +28,9 @@ public class PersuasionAmuletConditionAnalyzer : IIsolatedRecordAnalyzer<IDialog
                     break;
                 case IGetEquippedConditionDataGetter { RunOnType: Condition.RunOnType.Reference } getEquipped
                     when getEquipped.Reference.Equals(FormKeys.SkyrimSE.Skyrim.PlayerRef)
-                         && getEquipped.ItemOrList.Link.FormKey.Equals(FormKeys.SkyrimSE.Skyrim.FormList.TGAmuletofArticulationList.FormKey)
-                         && conditionGetter.CompareOperator == CompareOperator.EqualTo
-                         && ((IConditionFloatGetter) conditionGetter).ComparisonValue.EqualsWithin(1):
+                 && getEquipped.ItemOrList.Link.FormKey.Equals(FormKeys.SkyrimSE.Skyrim.FormList.TGAmuletofArticulationList.FormKey)
+                 && conditionGetter is IConditionFloatGetter conditionFloat
+                 && conditionFloat.IsTrue():
                     hasAmuletOfArticulation = true;
                     break;
             }
