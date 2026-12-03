@@ -129,14 +129,20 @@ public static class LeveledItemExtensions
                 else
                 {
                     // Find the closest level to the player's level without exceeding it.
-                    var closestItem = leveledItem.Entries
+                    var lowestLevel = leveledItem.Entries
                         .Where(e => e.Data is not null && e.Data.Level <= level)
-                        .OrderByDescending(e => e.Data!.Level)
+                        .Min(e => e.Data!.Level);
+
+                    var allItemsAtClosestLevel = leveledItem.Entries
+                        .Where(e => e.Data is not null && e.Data.Level == lowestLevel)
                         .Select(e => e.Data)
                         .WhereNotNull()
                         .Select(GetEntryItems)
                         .WhereNotNull()
-                        .FirstOrDefault();
+                        .ToArray();
+
+                    var randomIndex = random.Next(0, allItemsAtClosestLevel.Length);
+                    var closestItem = allItemsAtClosestLevel[randomIndex];
 
                     if (closestItem is not null)
                     {
@@ -167,7 +173,7 @@ public static class LeveledItemExtensions
         /// </summary>
         /// <param name="linkCache">The link cache used to resolve form links.</param>
         /// <param name="level">The level at which to sample items from the leveled list.</param>
-        /// <returns>An enumerable of item getters representing the sampled items from the leveled list.</returns>
+        /// <returns>The average gold value of the items sampled from the leveled list.</returns>
         public long GetAverageGoldValue(ILinkCache linkCache, int level)
         {
             if (leveledItem.Entries is null) return 0;
@@ -198,11 +204,16 @@ public static class LeveledItemExtensions
             }
 
             // Find the closest level to the player's level without exceeding it.
-            return (long) (fraction * leveledItem.Entries
+            var lowestLevel = leveledItem.Entries
                 .Where(e => e.Data is not null && e.Data.Level <= level)
-                .OrderByDescending(e => e.Data!.Level)
+                .Min(e => e.Data!.Level);
+
+            var allEntriesAtLowestLevel = leveledItem.Entries
+                .Where(e => e.Data is not null && e.Data.Level == lowestLevel);
+
+            return (long) (fraction * allEntriesAtLowestLevel
                 .Select(GetEntryValue)
-                .FirstOrDefault());
+                .Average());
 
             long GetEntryValue(ILeveledItemEntryGetter? e)
             {

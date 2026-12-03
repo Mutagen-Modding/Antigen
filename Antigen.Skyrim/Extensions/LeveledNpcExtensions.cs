@@ -50,9 +50,12 @@ public static class LeveledNpcExtensions
             else
             {
                 // Find the closest level to the player's level without exceeding it.
-                var closestNpc = leveledNpc.Entries
+                var lowestLevel = leveledNpc.Entries
                     .Where(e => e.Data is not null && e.Data.Level <= level)
-                    .OrderByDescending(e => e.Data!.Level)
+                    .Min(e => e.Data!.Level);
+
+                var allNpcsAtLowestLevel = leveledNpc.Entries
+                    .Where(e => e.Data is not null && e.Data.Level == lowestLevel)
                     .Select(e => e.Data!.Reference.TryResolve(linkCache, out var npc) ? npc : null)
                     .WhereNotNull()
                     .Select(n => n switch
@@ -61,7 +64,10 @@ public static class LeveledNpcExtensions
                         INpcGetter npc => npc,
                         _ => null
                     })
-                    .FirstOrDefault();
+                    .ToArray();
+
+                var randomIndex = random.Next(0, allNpcsAtLowestLevel.Length);
+                var closestNpc = allNpcsAtLowestLevel[randomIndex];
 
                 if (closestNpc is not null)
                 {
@@ -77,7 +83,7 @@ public static class LeveledNpcExtensions
         /// </summary>
         /// <param name="linkCache">The link cache used to resolve form links.</param>
         /// <param name="level">The level at which to sample npcs from the leveled list.</param>
-        /// <returns>An npc if a valid npc is found, otherwise null.</returns>
+        /// <returns>The average level of the npcs sampled from the leveled list.</returns>
         public long GetAverageGoldValue(ILinkCache linkCache, int level)
         {
             if (leveledNpc.Entries is null) return 0;
