@@ -28,11 +28,11 @@ public class NoCleanupScriptAnalyzer : IContextualRecordAnalyzer<INpcGetter>
             Severity.Error)
         .WithoutFormatting("Death container property is not assigned to a container");
 
-    public static readonly TopicDefinition DeathContainerPropertyCanRespawn = MutagenTopicBuilder.FromDiscussion(
+    public static readonly TopicDefinition<IContainerGetter> DeathContainerPropertyCanRespawn = MutagenTopicBuilder.FromDiscussion(
             524,
             "Death Container Can Respawn",
             Severity.Warning)
-        .WithoutFormatting("Death container is assigned to a furniture that can respawn");
+        .WithFormatting<IContainerGetter>("Death container is assigned to container {0] that can respawn");
 
     public static readonly TopicDefinition WIPropertyNotFilled = MutagenTopicBuilder.FromDiscussion(
             344,
@@ -92,7 +92,7 @@ public class NoCleanupScriptAnalyzer : IContextualRecordAnalyzer<INpcGetter>
                     if (container.Flags.HasFlag(Mutagen.Bethesda.Skyrim.Container.Flag.Respawns))
                     {
                         param.AddTopic(
-                            DeathContainerPropertyCanRespawn.Format());
+                            DeathContainerPropertyCanRespawn.Format(container));
                     }
                 }
                 else
