@@ -11,14 +11,14 @@ public class SceneActionCompletedAnalyzer : IIsolatedRecordAnalyzer<ISceneGetter
             "Scene Start Condition References Future Scene Action",
             Severity.Error)
         .WithFormatting<ISceneGetter, int, uint?>(
-            "Scene {0} has a start condition IsSceneActionComplete in phase {1} that references a scene action {2} that doesn't complete before the current phase");
+            "Scene {0} has a start condition IsSceneActionComplete in phase {1} that references a scene action {2} that doesn't start before the current phase");
 
     public static readonly TopicDefinition<ISceneGetter, int, uint?> EndConditionReferencesFutureSceneAction = MutagenTopicBuilder.FromDiscussion(
             463,
             "Scene End Condition References Future Scene Action",
             Severity.Error)
         .WithFormatting<ISceneGetter, int, uint?>(
-            "Scene {0} has an end condition IsSceneActionComplete in phase {1} that references a scene action {2} that doesn't complete before or in the current phase");
+            "Scene {0} has an end condition IsSceneActionComplete in phase {1} that references a scene action {2} that doesn't start before or in the current phase");
 
     public static readonly TopicDefinition<ISceneGetter, int, uint?> IsSceneActionCompleteReferencesMissingAction = MutagenTopicBuilder.FromDiscussion(
             464,
@@ -52,7 +52,7 @@ public class SceneActionCompletedAnalyzer : IIsolatedRecordAnalyzer<ISceneGetter
                     continue;
                 }
 
-                if (action.EndPhase >= actualPhaseIndex)
+                if (action.StartPhase >= actualPhaseIndex)
                 {
                     param.AddTopic(
                         StartConditionReferencesFutureSceneAction.Format(scene, actualPhaseIndex, action.Index));
@@ -74,7 +74,7 @@ public class SceneActionCompletedAnalyzer : IIsolatedRecordAnalyzer<ISceneGetter
                     continue;
                 }
 
-                if (action.EndPhase > actualPhaseIndex)
+                if (action.StartPhase > actualPhaseIndex)
                 {
                     param.AddTopic(
                         EndConditionReferencesFutureSceneAction.Format(scene, actualPhaseIndex, action.Index));
