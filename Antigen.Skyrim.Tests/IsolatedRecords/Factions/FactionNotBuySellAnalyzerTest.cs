@@ -1,17 +1,15 @@
-using Antigen.Skyrim.Extensions;
 using Antigen.Skyrim.Record.Faction;
 using Antigen.Testing.Frameworks;
-using Mutagen.Bethesda.Plugins;
 using Mutagen.Bethesda.Skyrim;
 using Mutagen.Bethesda.Testing.AutoData;
 using Xunit;
 
 namespace Antigen.Skyrim.Tests.IsolatedRecords.Factions;
 
-public class FactionNotBuySellAnalyzerTest
+public sealed class FactionNotBuySellAnalyzerTest
 {
     [Theory, MutagenModAutoData]
-    public void DetectsFactionsWithIncorrectNotBuySellProperty(
+    public void DetectsFactionsWithVendorBuySellListButNotSellBuyFalse(
         IsolatedRecordTestFixture<FactionNotBuySellAnalyzer, Faction, IFactionGetter> fixture)
     {
         fixture.Run(
@@ -19,19 +17,35 @@ public class FactionNotBuySellAnalyzerTest
             {
                 rec.Flags |= Faction.FactionFlag.Vendor;
                 rec.VendorBuySellList = FormKeys.SkyrimSE.Skyrim.FormList.VendorItemsMisc.AsNullable();
-                rec.VendorValues = new VendorValues();
-                rec.VendorValues.NotSellBuy = false;
+                rec.VendorValues = new VendorValues { NotSellBuy = false };
             },
-            prepForFix: rec => {
+            prepForFix: rec =>
+            {
                 rec.Flags |= Faction.FactionFlag.Vendor;
                 rec.VendorBuySellList = FormKeys.SkyrimSE.Skyrim.FormList.VendorItemsMisc.AsNullable();
-                rec.VendorValues = new VendorValues();
-                rec.VendorValues.NotSellBuy = true;
+                rec.VendorValues = new VendorValues { NotSellBuy = true };
             },
-            new[]
+            FactionNotBuySellAnalyzer.FactionNotBuySellList);
+    }
+
+    [Theory, MutagenModAutoData]
+    public void DetectsFactionsWithVendorBuySellListButNotSellBuyTrue(
+        IsolatedRecordTestFixture<FactionNotBuySellAnalyzer, Faction, IFactionGetter> fixture)
+    {
+        fixture.Run(
+            prepForError: rec =>
             {
-                FactionNotBuySellAnalyzer.FactionNotBuySellList
-            });
+                rec.Flags |= Faction.FactionFlag.Vendor;
+                rec.VendorBuySellList = FormKeys.SkyrimSE.Skyrim.FormList.VendorItemsBlacksmith.AsNullable();
+                rec.VendorValues = new VendorValues { NotSellBuy = true };
+            },
+            prepForFix: rec =>
+            {
+                rec.Flags |= Faction.FactionFlag.Vendor;
+                rec.VendorBuySellList = FormKeys.SkyrimSE.Skyrim.FormList.VendorItemsBlacksmith.AsNullable();
+                rec.VendorValues = new VendorValues { NotSellBuy = false };
+            },
+            FactionNotBuySellAnalyzer.FactionNotBuySellList);
     }
 
 }
