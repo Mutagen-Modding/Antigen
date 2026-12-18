@@ -49,7 +49,7 @@ public class RackAnalyzer : IContextualRecordAnalyzer<IPlacedObjectGetter>
 
     public static readonly TopicDefinition<IPlacedObjectGetter, IPlacedObjectGetter, IPlaceableObjectGetter?> RackActivatorDisplayItemInvalidType = MutagenTopicBuilder.FromDiscussion(
             372,
-            "Rack Display Item Invalid Has Type",
+            "Rack Display Item Has Invalid Type",
             Severity.Error)
         .WithFormatting<IPlacedObjectGetter, IPlacedObjectGetter, IPlaceableObjectGetter?>($"Placed Object has a {TriggerScriptName} but the linked ref activator {{0}} has a linked ref without keyword {{1}} that places {{2}} and not a weapon or armor");
 
