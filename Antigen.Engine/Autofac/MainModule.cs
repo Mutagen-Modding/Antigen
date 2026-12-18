@@ -1,9 +1,9 @@
 ﻿using Autofac;
 using Antigen.Drivers;
+using Antigen.Drivers.RecordFrame;
 using Antigen.Engines;
 using Mutagen.Bethesda.Autofac;
 using Noggog.Autofac;
-using Noggog.Autofac.Modules;
 
 namespace Antigen.Autofac;
 
@@ -15,13 +15,16 @@ public class MainModule : Module
         builder.RegisterModule<MutagenModule>();
         builder.RegisterModule<ReflectionDriverModule>();
         builder.RegisterModule<HandlerModule>();
-        builder.RegisterAssemblyTypes(typeof(IsolatedEngine).Assembly)
+        builder.RegisterAssemblyTypes(typeof(IsolatedAnalyzerEngine).Assembly)
             .InNamespacesOf(
                 typeof(ContextualAnalyzerEngine))
             .AsImplementedInterfaces()
             .AsSelf()
             .InstancePerLifetimeScope();
         builder.RegisterType<ContextualDriver>()
+            .AsImplementedInterfaces()
+            .InstancePerLifetimeScope();
+        builder.RegisterType<RecordFrameDriver>()
             .AsImplementedInterfaces()
             .InstancePerLifetimeScope();
         builder.RegisterGeneric(typeof(InjectionDriverProvider<>))

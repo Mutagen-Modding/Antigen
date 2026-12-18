@@ -5,7 +5,7 @@ using Xunit;
 
 namespace Antigen.Tests;
 
-public class ContainerTests
+public sealed class ContainerTests
 {
     [Fact]
     public void ResolvesIsolatedEngine()
@@ -13,7 +13,7 @@ public class ContainerTests
         var builder = new ContainerBuilder();
         builder.RegisterModule<TestModule>();
         var container = builder.Build();
-        container.Resolve<IsolatedEngine>();
+        container.Resolve<IsolatedAnalyzerEngine>();
     }
 
     [Fact]

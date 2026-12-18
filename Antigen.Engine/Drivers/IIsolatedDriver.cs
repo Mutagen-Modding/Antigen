@@ -1,4 +1,4 @@
-﻿namespace Antigen.Drivers;
+namespace Antigen.Drivers;
 
 public interface IIsolatedDriver : IDriver
 {

@@ -12,7 +12,7 @@ public class ConfigModule : Module
         builder.RegisterGeneric(typeof(ConfigReader<>))
             .As(typeof(ConfigReader<>));
 
-        builder.RegisterAssemblyTypes(typeof(IsolatedEngine).Assembly)
+        builder.RegisterAssemblyTypes(typeof(IsolatedAnalyzerEngine).Assembly)
             .InNamespacesOf(
                 typeof(ConfigReader<>))
             .AsImplementedInterfaces()

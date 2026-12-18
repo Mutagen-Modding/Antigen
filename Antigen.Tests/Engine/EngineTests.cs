@@ -27,7 +27,7 @@ public class EngineTests
         builder.RegisterModule(new TestModule(fileSystem));
         builder.RegisterType<TestIsolatedRecordAnalyzer>().AsImplementedInterfaces();
         var container = builder.Build();
-        var sut = container.Resolve<IsolatedEngine>();
+        var sut = container.Resolve<IsolatedAnalyzerEngine>();
         var dropoff = container.Resolve<TestDropoff>();
 
         var modPath = Path.Combine(existingDataDir, mod.ModKey.FileName);
@@ -39,7 +39,7 @@ public class EngineTests
             .WithFileSystem(fileSystem)
             .Write();
 
-        await sut.RunOn(modPath, dropoff, CancellationToken.None);
+        await sut.RunModFile(modPath, CancellationToken.None);
 
         dropoff.Reports.Select(x => x.TopicDefinition.Id)
             .ShouldBe(new[]
@@ -60,7 +60,7 @@ public class EngineTests
         builder.RegisterModule(new TestModule(fileSystem));
         builder.RegisterType<TestIsolatedRecordAnalyzer>().AsImplementedInterfaces();
         var container = builder.Build();
-        var sut = container.Resolve<IsolatedEngine>();
+        var sut = container.Resolve<IsolatedAnalyzerEngine>();
         var dropoff = container.Resolve<TestDropoff>();
 
         var modPath = Path.Combine(existingDataDir, mod.ModKey.FileName);
@@ -73,7 +73,7 @@ public class EngineTests
             .WithFileSystem(fileSystem)
             .Write();
 
-        await sut.RunOn(modPath, dropoff, CancellationToken.None);
+        await sut.RunModFile(modPath, CancellationToken.None);
 
         dropoff.Reports.ShouldBeEmpty();
     }

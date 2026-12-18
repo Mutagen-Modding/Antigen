@@ -38,6 +38,10 @@ public class ReflectionDriverModule : Module
                 .As<IIsolatedRecordFrameAnalyzerDriver>();
             builder.RegisterType(typeof(ByGenericTypeRecordFrameContextualDriver<>).MakeGenericType(analyzerType))
                 .As<IContextualRecordFrameAnalyzerDriver>();
+            builder.RegisterType(typeof(RecordIsolatedDriver<>).MakeGenericType(analyzerType))
+                .As<IRecordIsolatedDriver>();
+            builder.RegisterType(typeof(TargetRecordContextualDriver<>).MakeGenericType(analyzerType))
+                .As<ITargetRecordContextualDriver>();
         }
     }
 }

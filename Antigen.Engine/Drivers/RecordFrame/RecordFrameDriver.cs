@@ -85,16 +85,17 @@ public class RecordFrameDriver : IIsolatedDriver, IContextualDriver
                 await using var stream = new MutagenBinaryReadStream(modPath, parsingMeta);
                 var locs = await _dropoff.EnqueueAndWait(() => RecordLocator.GetLocations(stream));
 
-                var amount = locs.ListedRecords.Count;
-                var tasks = ArrayPool<Task?>.Shared.Rent(locs.ListedRecords.Count);
-                var bufs = ArrayPool<byte[]?>.Shared.Rent(locs.ListedRecords.Count);
+                var listedRecords = locs.ListedRecords.Values;
+                var amount = listedRecords.Count;
+                var tasks = ArrayPool<Task?>.Shared.Rent(listedRecords.Count);
+                var bufs = ArrayPool<byte[]?>.Shared.Rent(listedRecords.Count);
 
                 try
                 {
                     for (int i = 0; i < amount; i++)
                     {
                         if (driverParams.CancellationToken.IsCancellationRequested) return;
-                        var recordLocationMarker = locs.ListedRecords[i];
+                        var recordLocationMarker = listedRecords[i];
                         if (!_mapping.TryGetValue(recordLocationMarker.Record, out var analyzerBundles)) continue;
                         if (analyzerBundles.Isolated.Length == 0 && analyzerBundles.Contextual.Length == 0) continue;
 
@@ -111,7 +112,7 @@ public class RecordFrameDriver : IIsolatedDriver, IContextualDriver
                             throw new DataMisalignedException();
                         }
 
-                        var frame = new MajorRecordFrame(_constants, new ReadOnlyMemorySlice<byte>(buf).Slice(width));
+                        var frame = new MajorRecordFrame(_constants, new ReadOnlyMemorySlice<byte>(buf, 0, width));
 
                         List<Task> toDo = new();
 
@@ -177,16 +178,20 @@ public class RecordFrameDriver : IIsolatedDriver, IContextualDriver
         if (driverParams.FileParams == null) return;
 
         var parsingMeta = ParsingMeta.Factory(
-            new BinaryReadParameters(),
+            new BinaryReadParameters
+            {
+                FileSystem = driverParams.FileParams.FileSystem
+            },
             _gameReleaseContext.Release,
             driverParams.FileParams.ModPath);
         parsingMeta.FileSystem = driverParams.FileParams.FileSystem;
         using var stream = new MutagenBinaryReadStream(driverParams.FileParams.ModPath, parsingMeta);
         var locs = RecordLocator.GetLocations(stream);
 
-        var amount = locs.ListedRecords.Count;
-        var tasks = ArrayPool<Task>.Shared.Rent(locs.ListedRecords.Count);
-        var bufs = ArrayPool<byte[]?>.Shared.Rent(locs.ListedRecords.Count);
+        var listedRecords = locs.ListedRecords.Values;
+        var amount = listedRecords.Count;
+        var tasks = ArrayPool<Task>.Shared.Rent(listedRecords.Count);
+        var bufs = ArrayPool<byte[]?>.Shared.Rent(listedRecords.Count);
         for (int i = 0; i < amount; i++)
         {
             bufs[i] = null;
@@ -197,7 +202,7 @@ public class RecordFrameDriver : IIsolatedDriver, IContextualDriver
             for (int i = 0; i < amount; i++)
             {
                 if (driverParams.CancellationToken.IsCancellationRequested) return;
-                var recordLocationMarker = locs.ListedRecords[i];
+                var recordLocationMarker = listedRecords[i];
                 if (!_mapping.TryGetValue(recordLocationMarker.Record, out var analyzerBundles)
                     || analyzerBundles.Isolated.Length == 0) continue;
 
@@ -214,7 +219,7 @@ public class RecordFrameDriver : IIsolatedDriver, IContextualDriver
                     throw new DataMisalignedException();
                 }
 
-                var frame = new MajorRecordFrame(GameConstants.Get(_gameReleaseContext.Release), new ReadOnlyMemorySlice<byte>(buf).Slice(width));
+                var frame = new MajorRecordFrame(GameConstants.Get(_gameReleaseContext.Release), new ReadOnlyMemorySlice<byte>(buf, 0, width));
 
                 tasks[i] = Task.WhenAll(analyzerBundles.Isolated.Select(analyzer =>
                 {
