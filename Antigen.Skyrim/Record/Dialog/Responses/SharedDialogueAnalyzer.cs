@@ -27,7 +27,7 @@ public class SharedDialogueAnalyzer : IContextualRecordAnalyzer<IDialogResponses
 
         if (!param.LinkCache.TryResolveSimpleContext(responses, out var responsesContext)) return;
         if (responsesContext.Parent?.Record is not IDialogTopicGetter topic) return;
-        if (topic.SubtypeName != "IDAT") return;
+        if (topic.Subtype != DialogTopic.SubtypeEnum.SharedInfo) return;
 
         if (responses.VirtualMachineAdapter is not null)
         {

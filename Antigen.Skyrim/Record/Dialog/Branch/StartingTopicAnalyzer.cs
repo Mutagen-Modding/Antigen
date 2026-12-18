@@ -40,7 +40,7 @@ public class StartingTopicAnalyzer(GameConstants gameConstants) : IContextualRec
             if (topic is null) return;
 
             // Rumors are not required to have a prompt - it will default to a prompt set by a game setting
-            if (topic.SubtypeName == "RUMO") return;
+            if (topic.Subtype == DialogTopic.SubtypeEnum.Rumors) return;
 
             var name = topic.Name;
             foreach (var language in gameConstants.Languages)

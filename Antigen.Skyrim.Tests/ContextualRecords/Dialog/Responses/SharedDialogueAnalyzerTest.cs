@@ -16,7 +16,7 @@ public class SharedDialogueAnalyzerTest
     {
         var topic = fixture.Create<DialogTopic>();
         mod.DialogTopics.Add(topic);
-        topic.SubtypeName = "IDAT";
+        topic.Subtype = DialogTopic.SubtypeEnum.SharedInfo;
         topic.Responses.Add(responses);
     }
 

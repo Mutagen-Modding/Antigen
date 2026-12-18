@@ -22,7 +22,7 @@ public class MissingPromptAnalyzer : IContextualRecordAnalyzer<IDialogTopicGette
 
         if (topic.Name is not null) return;
         if (topic.Responses.Count == 0) return;
-        if (topic.SubtypeName != "CUST" && topic.SubtypeName != "PFGT") return;
+        if (topic.Subtype != DialogTopic.SubtypeEnum.Custom && topic.Subtype != DialogTopic.SubtypeEnum.ForceGreet) return;
 
         var responsesWithoutPrompt = topic.Responses.Where(r => r.Prompt is null).ToArray();
         if (responsesWithoutPrompt.Length == 0) return;
