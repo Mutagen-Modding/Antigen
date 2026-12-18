@@ -5,7 +5,7 @@ using Mutagen.Bethesda.Skyrim.Records.Assets.VoiceType;
 
 namespace Antigen.Skyrim.Caches;
 
-public class VoiceTypeAssetLookupProvider : ICacheConstructor
+public class VoiceTypeAssetLookupProvider(UsageCacheProvider usageCacheProvider) : ICacheConstructor
 {
     public Type CacheType => typeof(VoiceTypeAssetLookup);
 
@@ -16,7 +16,9 @@ public class VoiceTypeAssetLookupProvider : ICacheConstructor
         var immutableAssetLinkCache = linkCache.CreateImmutableAssetLinkCache();
 
         var ret = new VoiceTypeAssetLookup();
-        ret.Prep(immutableAssetLinkCache);
+        if (usageCacheProvider.Construct(linkCache, provideCaches) is  not ILinkUsageCache linkUsageCache) throw new InvalidOperationException("Could not construct usage cache");
+
+        ret.Prep(immutableAssetLinkCache, linkUsageCache);
         return ret;
     }
 }
