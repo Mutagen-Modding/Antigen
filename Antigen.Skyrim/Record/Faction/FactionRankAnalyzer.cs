@@ -26,6 +26,17 @@ public class FactionRankAnalyzer : IIsolatedRecordAnalyzer<IFactionGetter>
                 param.AddTopic(
                     NoRankName.Format(i));
             }
+            else
+            {
+                foreach (var str in rank.Title) {
+                    if (string.IsNullOrWhiteSpace(str?.String))
+                    {
+                        param.AddTopic(
+                            NoRankName.Format(i));
+                        break;
+                    }
+                }
+            }
         }
     }
 
